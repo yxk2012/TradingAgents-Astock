@@ -1,0 +1,23 @@
+.venv
+node_modules/
+__pycache__/
+*.pyc
+# Project specific
+/results
+*.csv
+*.json
+*.log
+*.db
+
+# Stock autocomplete datasets — must be committed so the frontend can serve them
+!frontend/public/data/*.json
+
+# Evaluation results
+eval_results/
+*.egg-info/
+.env
+
+# 大文件：字体/截图（本地保留，不入库）
+Cactus_Classical_Serif,Noto_Serif_TC/
+web_screenshot/
+*.ttf
