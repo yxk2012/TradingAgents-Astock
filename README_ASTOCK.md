@@ -156,7 +156,9 @@ print("仓位:", plan["position_pct"], "%")
 print("目标价:", plan["target_price_1"], plan["target_price_2"], plan["target_price_3"])
 ```
 
-### Web UI / API
+### Web UI / API（Windows 一键部署）
+
+双击 `deploy_windows.bat` 即可自动完成：建 venv → 装依赖 → 启动前后端 → 打开浏览器。
 
 ```bash
 python -m backend
