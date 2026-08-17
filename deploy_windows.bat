@@ -56,11 +56,50 @@ REM ================= 2. Check Node.js =================
 echo [2/6] Checking Node.js...
 where node >nul 2>&1
 if errorlevel 1 (
-    echo  [X] Node.js not found. Install Node.js 18+ (LTS):
-    echo      https://nodejs.org/zh-cn/download
-    echo      Then run this script again.
-    pause
-    exit /b 1
+    echo  [..] node not in PATH, probing common install dirs...
+    set "NODE_FOUND=0"
+    REM Standard install dirs
+    if exist "C:\Program Files\nodejs\node.exe" (
+        set "NODE_DIR=C:\Program Files\nodejs"
+        set "NODE_FOUND=1"
+    )
+    if "!NODE_FOUND!"=="0" if exist "%ProgramFiles%\nodejs\node.exe" (
+        set "NODE_DIR=%ProgramFiles%\nodejs"
+        set "NODE_FOUND=1"
+    )
+    if "!NODE_FOUND!"=="0" if exist "%ProgramFiles(x86)%\nodejs\node.exe" (
+        set "NODE_DIR=%ProgramFiles(x86)%\nodejs"
+        set "NODE_FOUND=1"
+    )
+    REM nvm-windows style: %APPDATA%\nvm\vX.Y.Z\node.exe
+    if "!NODE_FOUND!"=="0" if exist "%APPDATA%\nvm" (
+        for /d %%d in ("%APPDATA%\nvm\v*") do (
+            if exist "%%d\node.exe" (
+                set "NODE_DIR=%%d"
+                set "NODE_FOUND=1"
+            )
+        )
+    )
+    REM Chocolatey / scoop / local
+    if "!NODE_FOUND!"=="0" if exist "%LOCALAPPDATA%\Programs\nodejs\node.exe" (
+        set "NODE_DIR=%LOCALAPPDATA%\Programs\nodejs"
+        set "NODE_FOUND=1"
+    )
+    if "!NODE_FOUND!"=="0" if exist "C:\nvm4w\nodejs\node.exe" (
+        set "NODE_DIR=C:\nvm4w\nodejs"
+        set "NODE_FOUND=1"
+    )
+    if "!NODE_FOUND!"=="1" (
+        echo  [OK] Found node at !NODE_DIR!
+        set "PATH=!NODE_DIR!;!PATH!"
+    ) else (
+        echo  [X] Node.js not found.
+        echo      Install Node.js 18+ (LTS): https://nodejs.org/zh-cn/download
+        echo      After install, RESTART the cmd/terminal, then run again.
+        echo      If installed via nvm, run: nvm use latest
+        pause
+        exit /b 1
+    )
 )
 for /f "delims=" %%v in ('node --version 2^>^&1') do echo  [OK] Node %%v
 
